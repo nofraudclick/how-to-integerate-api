@@ -1,0 +1,39 @@
+/// This script sends data like ,traffic referrer , ip , user agent, risk score , is proxy or not per publisher
+
+<script data-publisher="your-publisher-id">
+(async () => {
+    const apiKey = "YOUR_API"; /// Api key in nofraud.click
+    const publisher = (document.currentScript && document.currentScript.getAttribute("data-publisher")) || "UNKNOWN";
+    const domain = window.location.hostname;
+    const userAgent = navigator.userAgent;
+    const referrer = document.referrer || "";
+
+    try {
+        // Enable debug mode to see which header was used
+        const url = https://api.nofraud.click/check.php?key=${apiKey}&debug=1;
+        const res = await fetch(url, { headers: { "Accept": "application/json" } });
+        if (!res.ok) throw new Error(API request failed with status ${res.status});
+
+        const result = await res.json();
+        if (Array.isArray(result) && result.length > 0) {
+            const i = result[0];
+            const data = {
+                ip: i.ip || "",
+                country: i.country_code || "",
+                asn: i.asn || "",
+                proxy: !!i.proxy_found,
+                riskScore: i.risk_score || 0,
+                riskLevel: i.risk_level || "",
+                publisher,
+                domain,
+                userAgent,
+                referrer,
+                ipSource: i.ip_source || ""   // <-- debug info
+            };
+            console.log("NoFraud result:", data);
+        }
+    } catch (err) {
+        console.error("NoFraud API error", err);
+    }
+})();
+</script>
